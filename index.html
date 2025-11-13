@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Present Perfect vs Present Perfect Continuous</title>
+    <style>
+        :root {
+            --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            --color-bg: #fafafa;
+            --color-surface: #fff;
+            --color-text: #2d3436;
+            --color-text-light: #6c757d;
+            --color-border: #dee2e6;
+            --color-primary: #007bff;
+            --color-success: #28a745;
+            --color-error: #dc3545;
+            --color-warning: #ffc107;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --transition: all 0.2s ease;
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg: #121212;
+                --color-surface: #1e1e1e;
+                --color-text: #f8f9fa;
+                --color-text-light: #adb5bd;
+                --color-border: #343a40;
+                --color-primary: #6ea8fe;
+                --color-success: #2ecc71;
+                --color-error: #e74c3c;
+                --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+                --shadow-md: 0 4px 12px rgba(0,0,0,0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: var(--spacing-md);
+            min-height: 100vh;
+            transition: background-color var(--transition);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+        }
+
+        .progress {
+            width: 100%;
+            height: 6px;
+            background-color: var(--color-border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), #6ea8fe);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            font-size: clamp(1rem, 3.5vw, 1.25rem);
+            margin-bottom: var(--spacing-lg);
+            white-space: pre-line;
+            color: var(--color-text);
+        }
+
+        .options {
+            display: grid;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        @media (min-width: 600px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option {
+            padding: var(--spacing-md);
+            background: var(--color-bg);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+
+        .option.selected {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+
+        .option.correct {
+            border-color: var(--color-success);
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+
+        .option.wrong {
+            border-color: var(--color-error);
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        .feedback {
+            padding: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            height: auto;
+            margin-top: var(--spacing-md);
+        }
+
+        .feedback.success {
+            color: var(--color-success);
+        }
+
+        .feedback.error {
+            color: var(--color-error);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            margin-top: var(--spacing-md);
+        }
+
+        .btn {
+            padding: var(--spacing-md);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 123, 255, 0.05);
+        }
+
+        .btn-danger {
+            background: var(--color-error);
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Результат */
+        .result-screen {
+            display: none;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: var(--spacing-lg) 0;
+            font-weight: 700;
+        }
+
+        .mistakes-list {
+            list-style: none;
+            margin-top: var(--spacing-md);
+        }
+
+        .mistake-item {
+            margin-bottom: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+        }
+
+        .mistake-question {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .mistake-user {
+            color: var(--color-error);
+            text-decoration: line-through;
+        }
+
+        .mistake-correct {
+            color: var(--color-success);
+            font-weight: 600;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .question {
+                font-size: 1rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 900px;
+            }
+
+            .card {
+                padding: 2rem;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .option {
+                padding: 1.25rem;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Present Perfect vs Present Perfect Continuous</h1>
+
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div id="gameArea">
+                <div class="question" id="questionText">Загрузка...</div>
+
+                <div class="options" id="options"></div>
+
+                <div class="feedback" id="feedback"></div>
+
+                <div class="controls">
+                    <button class="btn" id="submitBtn">Проверить →</button>
+                    <button class="btn btn-outline" id="resetBtn">Сбросить</button>
+                </div>
+            </div>
+
+            <div id="resultScreen" class="card result-screen">
+                <h2>Результаты</h2>
+                <div class="score" id="scoreDisplay">0 из 7</div>
+                <p id="summaryText">Спасибо за прохождение!</p>
+
+                <div id="mistakesSection" style="display: none;">
+                    <h3>Ошибки:</h3>
+                    <ul class="mistakes-list" id="mistakesList"></ul>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-outline" id="restartBtn">Начать заново</button>
+                    <button class="btn btn-outline" id="backBtn">Вернуться к тесту</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Задания из Test 20 (Present Perfect / Present Perfect Continuous)
+        const QUESTIONS = [
+            {
+                text: "He knows Africa well because he (travel) a lot there.",
+                options: ["A) has been travelling", "B) has travelled"],
+                correctIndex: 1
+            },
+            {
+                text: "You (write) this composition for two hours and can’t complete it.",
+                options: ["A) have been writing", "B) have written"],
+                correctIndex: 0
+            },
+            {
+                text: "— John is still repairing his car.\n— He must be tired. He (repair) it all day.",
+                options: ["A) has repaired", "B) has been repairing"],
+                correctIndex: 1
+            },
+            {
+                text: "Alice promised to come, but she’s absent. Something (happen) to her.",
+                options: ["A) has been happening", "B) has happened"],
+                correctIndex: 1
+            },
+            {
+                text: "The children are drawing. They (draw) since they came home.",
+                options: ["A) have been drawing", "B) have drawn"],
+                correctIndex: 0
+            },
+            {
+                text: "... they (tell) anything about their summer plans?",
+                options: ["A) Have they been telling", "B) Have they told"],
+                correctIndex: 1
+            },
+            {
+                text: "My aunt (have) the big house in the country.",
+                options: ["A) has always been having", "B) has always had"],
+                correctIndex: 1
+            }
+        ];
+
+        // Состояние
+        let currentIdx = 0;
+        let score = 0;
+        let mistakes = [];
+        let selected = null;
+        let gameEnded = false;
+
+        // DOM
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('options');
+        const progressBar = document.getElementById('progressBar');
+        const feedbackEl = document.getElementById('feedback');
+        const gameArea = document.getElementById('gameArea');
+        const resultScreen = document.getElementById('resultScreen');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const summaryText = document.getElementById('summaryText');
+        const mistakesSection = document.getElementById('mistakesSection');
+        const mistakesList = document.getElementById('mistakesList');
+
+        // Инициализация
+        function init() {
+            currentIdx = 0;
+            score = 0;
+            mistakes = [];
+            selected = null;
+            gameEnded = false;
+            renderQuestion();
+            updateProgress();
+            gameArea.style.display = 'block';
+            resultScreen.style.display = 'none';
+        }
+
+        function updateProgress() {
+            const percent = (currentIdx / QUESTIONS.length) * 100;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function renderQuestion() {
+            if (currentIdx >= QUESTIONS.length) {
+                endGame();
+                return;
+            }
+
+            const q = QUESTIONS[currentIdx];
+            questionText.textContent = q.text;
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.textContent = opt;
+                btn.dataset.index = i;
+                btn.addEventListener('click', () => selectOption(btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            feedbackEl.classList.remove('show');
+            selected = null;
+        }
+
+        function selectOption(optionEl) {
+            // Сброс выделения
+            document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+            optionEl.classList.add('selected');
+            selected = parseInt(optionEl.dataset.index);
+        }
+
+        function checkAnswer() {
+            if (selected === null) {
+                showFeedback('Выберите вариант ответа.', 'error');
+                return;
+            }
+
+            const q = QUESTIONS[currentIdx];
+            const isCorrect = selected === q.correctIndex;
+
+            if (isCorrect) {
+                score++;
+                showFeedback('✅ Верно!', 'success');
+                highlightOption(selected, 'correct');
+            } else {
+                mistakes.push({
+                    question: q.text,
+                    user: q.options[selected],
+                    correct: q.options[q.correctIndex]
+                });
+                showFeedback(`❌ Неверно. Правильный ответ: ${q.options[q.correctIndex]}`, 'error');
+                highlightOption(selected, 'wrong');
+                highlightOption(q.correctIndex, 'correct');
+            }
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < QUESTIONS.length) {
+                    renderQuestion();
+                    updateProgress();
+                } else {
+                    endGame();
+                }
+            }, 1800);
+        }
+
+        function highlightOption(index, cls) {
+            const optionEls = document.querySelectorAll('.option');
+            if (optionEls[index]) {
+                optionEls[index].classList.add(cls);
+            }
+        }
+
+        function showFeedback(text, type) {
+            feedbackEl.textContent = text;
+            feedbackEl.className = `feedback ${type}`;
+            feedbackEl.classList.add('show');
+        }
+
+        function endGame() {
+            gameEnded = true;
+            gameArea.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            scoreDisplay.textContent = `${score} из ${QUESTIONS.length}`;
+
+            const pct = Math.round((score / QUESTIONS.length) * 100);
+            let msg = '';
+            if (pct === 100) msg = 'Идеально! Полное понимание разницы между временами.';
+            else if (pct >= 80) msg = 'Отлично! Небольшие неточности.';
+            else if (pct >= 60) msg = 'Хорошо. Повторите правила длительных и завершённых действий.';
+            else msg = 'Тема требует повторения. Не сдавайтесь!';
+            summaryText.textContent = msg;
+
+            // Ошибки
+            if (mistakes.length > 0) {
+                mistakesSection.style.display = 'block';
+                mistakesList.innerHTML = '';
+                mistakes.forEach(m => {
+                    const li = document.createElement('li');
+                    li.className = 'mistake-item';
+                    li.innerHTML = `
+                        <div class="mistake-question">${m.question}</div>
+                        <div><span class="mistake-user">${m.user}</span> → <span class="mistake-correct">${m.correct}</span></div>
+                    `;
+                    mistakesList.appendChild(li);
+                });
+            } else {
+                mistakesSection.style.display = 'none';
+            }
+        }
+
+        // Обработчики
+        document.getElementById('submitBtn').addEventListener('click', checkAnswer);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Сбросить прогресс и начать заново?')) init();
+        });
+        document.getElementById('restartBtn').addEventListener('click', init);
+        document.getElementById('backBtn').addEventListener('click', () => {
+            gameArea.style.display = 'block';
+            resultScreen.style.display = 'none';
+            renderQuestion();
+        });
+
+        // Поддержка клавиатуры
+        document.addEventListener('keydown', (e) => {
+            if (gameEnded) return;
+
+            if (e.key === '1' || e.key === 'a') {
+                const optionEl = document.querySelector('.option[data-index="0"]');
+                if (optionEl) selectOption(optionEl);
+            } else if (e.key === '2' || e.key === 'b') {
+                const optionEl = document.querySelector('.option[data-index="1"]');
+                if (optionEl) selectOption(optionEl);
+            } else if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Запуск
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
